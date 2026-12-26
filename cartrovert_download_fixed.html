@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090910"><title>CARTROVERT — Music without limits</title>
+<style>
+:root{--bg:#090910;--panel:#151522;--muted:#aaa6bb;--purple:#9b6cff;--pink:#d75ac5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#30204e 0,transparent 42%),var(--bg);color:#f7f5ff;font:15px/1.5 system-ui,Arial}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;border-bottom:1px solid #ffffff18;position:sticky;top:0;background:#090910ed;backdrop-filter:blur(15px);z-index:5}
+.logo{font-weight:900;letter-spacing:2px;font-size:22px}.logo span{color:var(--purple)}.muted{color:var(--muted);font-size:13px}
+main{max-width:1150px;margin:auto;padding:38px 22px 150px}.hero{margin-bottom:28px}.eyebrow{color:#b99aff;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:800}h1{font-size:clamp(36px,6vw,58px);line-height:1.05;margin:10px 0}.sub{color:var(--muted);max-width:600px}
+.search{display:flex;background:var(--panel);border:1px solid #ffffff20;border-radius:15px;padding:7px;max-width:650px;margin-top:22px}.search input{background:none;border:0;outline:0;color:white;padding:12px;flex:1;min-width:0;font-size:15px}.search button,.chip{border:0;border-radius:11px;padding:11px 17px;color:white;background:linear-gradient(120deg,var(--purple),var(--pink));font-weight:750;cursor:pointer}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:30px 0 13px}.sectionhead h2{margin:0;font-size:20px}.chips{display:flex;gap:9px;flex-wrap:wrap}.chip{background:#1b1927;border:1px solid #ffffff20;color:#ddd6ee;border-radius:99px;padding:8px 14px}.chip:hover{background:#38265a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}.card{background:linear-gradient(145deg,#1b1929,#12121c);border:1px solid #ffffff14;border-radius:16px;padding:11px;min-width:0}.cover{height:155px;border-radius:11px;background:linear-gradient(135deg,#362458,#171725);display:grid;place-items:center;font-size:42px;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}.tracktitle{font-weight:750;margin:11px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.actions{display:flex;gap:8px;margin-top:11px}.actions button{flex:1;border:0;border-radius:9px;padding:9px;background:#302943;color:white;cursor:pointer}.actions .play{background:linear-gradient(120deg,#8655e8,#c15cc8)}
+.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #ffffff2c;border-radius:14px;grid-column:1/-1}.notice{margin-top:28px;background:#171522;border:1px solid #ffffff18;border-radius:14px;padding:14px;color:#c8c2d6;font-size:12px}
+.player{position:fixed;bottom:0;left:0;right:0;background:#11111bed;border-top:1px solid #ffffff1c;backdrop-filter:blur(18px);padding:11px 4vw;display:flex;align-items:center;gap:16px;z-index:10}.now{min-width:140px;max-width:260px;flex:1}.now strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.controls{display:flex;align-items:center;gap:12px}.controls button{background:none;border:0;color:white;font-size:20px;cursor:pointer}.controls .big{background:var(--purple);width:42px;height:42px;border-radius:50%}.progress{flex:2;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}.progress input{width:100%;accent-color:var(--purple)}audio{display:none}
+@media(max-width:650px){header{padding:0 16px}.tag{display:none}main{padding:28px 15px 140px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cover{height:125px}.player{gap:8px;padding:9px}.now{min-width:90px}.progress{display:none}.controls{gap:6px}}
+</style></head>
+<body>
+<header><div><div class="logo">CARTRO<span>V</span>ERT</div><div class="muted tag">YOUR MUSIC. YOUR WORLD.</div></div><div class="muted">Free music · No account</div></header>
+<main>
+<section class="hero"><div class="eyebrow">Discover your sound</div><h1>Music for every<br><span style="color:#b99aff">moment.</span></h1><div class="sub">Search and listen to free independent music. Save favourites and build your collection on this device.</div>
+<form class="search" id="searchForm"><input id="query" placeholder="Search songs, artists, genres…" autocomplete="off"><button type="submit">Search</button></form></section>
+<div class="sectionhead"><h2>Explore moods</h2><span class="muted">Tap to search</span></div>
+<div class="chips"><button class="chip" data-q="lofi">Lo-fi</button><button class="chip" data-q="hip hop">Hip-hop</button><button class="chip" data-q="cinematic">Cinematic</button><button class="chip" data-q="chill">Chill</button><button class="chip" data-q="electronic">Electronic</button><button class="chip" data-q="acoustic">Acoustic</button></div>
+<div class="sectionhead"><h2 id="listTitle">Popular free tracks</h2><span class="muted" id="count"></span></div><div class="grid" id="tracks"><div class="empty">Loading tracks…</div></div>
+<div class="sectionhead"><h2>❤️ Your favourites</h2><span class="muted">Saved on this device</span></div><div class="grid" id="favourites"><div class="empty">Your favourite tracks will appear here.</div></div>
+<div class="notice">Music discovery powered by <a href="https://audius.co" target="_blank" rel="noopener" style="color:#c6a8ff">Audius</a>. Tracks are uploaded by independent artists; availability and usage rights vary by track. Please check the artist's terms before reuse. Tracks are credited to their artists.</div>
+</main>
+<div class="player"><div class="now"><strong id="nowTitle">Choose a track</strong><span class="muted" id="nowArtist">CARTROVERT player</span></div><div class="controls"><button id="prev" aria-label="Previous">⏮</button><button class="big" id="toggle" aria-label="Play">▶</button><button id="next" aria-label="Next">⏭</button></div><div class="progress"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div><audio id="audio" preload="none"></audio></div>
+<script>
+// CARTROVERT — browser-friendly public music catalogue (Audius)
+const API='https://discoveryprovider.audius.co/v1';
+const APP='CARTROVERT';
+const $=s=>document.querySelector(s), audio=$('#audio');
+let tracks=[],queue=[],current=-1;
+const favourites=()=>{try{return JSON.parse(localStorage.getItem('cartrovert_favourites')||'[]')}catch{return []}};
+const saveFavourites=a=>localStorage.setItem('cartrovert_favourites',JSON.stringify(a));
+const artists=t=>t.artist||'Independent artist';
+const cover=t=>t.artwork||'';
+const mp3=t=>t.stream||'';
+const fmt=n=>{n=Math.floor(Number(n)||0);return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function normalize(t){
+ const art=t.artwork||{};
+ return {id:t.id,title:t.title||'Untitled track',artist:t.user?.name||t.artist||'Independent artist',artwork:art['480x480']||art['150x150']||art['1000x1000']||'',stream:`${API}/tracks/${encodeURIComponent(t.id)}/stream?app_name=${encodeURIComponent(APP)}`,url:t.permalink?`https://audius.co${t.permalink}`:'https://audius.co'};
+}
+async function request(path){
+ const url=API+path+(path.includes('?')?'&':'?')+'app_name='+encodeURIComponent(APP);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+ try{
+  const res=await fetch(url,{headers:{'Accept':'application/json'},signal:controller.signal});
+  if(!res.ok)throw new Error(`Music service returned HTTP ${res.status}`);
+  const json=await res.json();
+  if(!Array.isArray(json.data))throw new Error('Unexpected music service response');
+  return json.data.map(normalize);
+ }catch(e){
+  if(e.name==='AbortError')throw new Error('Music service timed out. Check your internet connection.');
+  if(e instanceof TypeError)throw new Error('Browser could not reach the music service (network or CORS restriction).');
+  throw e;
+ }finally{clearTimeout(timer)}
+}
+function card(t,i,target){
+ const liked=favourites().some(x=>x.id===t.id);
+ return `<article class="card"><div class="cover">${cover(t)?`<img src="${esc(cover(t))}" alt="" loading="lazy">`:'♫'}</div><div class="tracktitle" title="${esc(t.title)}">${esc(t.title||'Untitled track')}</div><div class="artist">${esc(artists(t))}</div><div class="actions"><button class="play" data-play="${i}" data-list="${target}">▶ Play</button><button data-fav="${i}" data-list="${target}" aria-label="Favourite">${liked?'♥':'♡'}</button></div></article>`;
+}
+function render(list,target){const node=$('#'+target);node.innerHTML=list.length?list.map((t,i)=>card(t,i,target)).join(''):'<div class="empty">No tracks found. Try another search.</div>'}
+async function loadPopular(){
+ $('#listTitle').textContent='Trending on Audius';$('#tracks').innerHTML='<div class="empty">Loading music…</div>';
+ try{tracks=await request('/tracks/trending?limit=30');render(tracks,'tracks');$('#count').textContent=`${tracks.length} tracks`}
+ catch(e){$('#tracks').innerHTML=`<div class="empty">Unable to load music.<br>${esc(e.message)}<br><br>Try again when your connection is available.</div>`}
+}
+async function search(q){
+ q=q.trim();if(!q)return;
+ $('#listTitle').textContent=`Search: “${q}”`;$('#tracks').innerHTML='<div class="empty">Searching…</div>';$('#count').textContent='';
+ try{tracks=await request('/tracks/search?query='+encodeURIComponent(q)+'&limit=30');render(tracks,'tracks');$('#count').textContent=`${tracks.length} results`}
+ catch(e){$('#tracks').innerHTML=`<div class="empty">Search failed.<br>${esc(e.message)}</div>`}
+}
+$('#searchForm').addEventListener('submit',e=>{e.preventDefault();search($('#query').value)});
+document.querySelector('.chips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){$('#query').value=b.dataset.q;search(b.dataset.q)}});
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-play]');if(p){queue=p.dataset.list==='tracks'?tracks:favourites();playAt(Number(p.dataset.play));return}
+ const f=e.target.closest('[data-fav]');if(f){const list=f.dataset.list==='tracks'?tracks:favourites(),t=list[Number(f.dataset.fav)];if(!t)return;let a=favourites();a=a.some(x=>x.id===t.id)?a.filter(x=>x.id!==t.id):[t,...a];saveFavourites(a);render(tracks,'tracks');render(a,'favourites')}
+});
+async function playAt(i){
+ if(!queue.length)return;current=(i+queue.length)%queue.length;const t=queue[current];
+ audio.src=t.stream;$('#nowTitle').textContent=t.title||'Untitled';$('#nowArtist').textContent=t.artist||'Independent artist';
+ try{await audio.play();$('#toggle').textContent='Ⅱ'}catch{$('#toggle').textContent='▶';$('#nowArtist').textContent='Playback unavailable — try another track'}
+}
+$('#toggle').onclick=()=>{if(!audio.src){if(queue.length)playAt(Math.max(current,0));return}if(audio.paused){audio.play().then(()=>$('#toggle').textContent='Ⅱ').catch(()=>$('#toggle').textContent='▶')}else{audio.pause();$('#toggle').textContent='▶'}};
+$('#prev').onclick=()=>playAt(current-1);$('#next').onclick=()=>playAt(current+1);audio.onended=()=>playAt(current+1);
+audio.ontimeupdate=()=>{$('#seek').value=audio.duration?audio.currentTime/audio.duration*100:0;$('#elapsed').textContent=fmt(audio.currentTime);$('#duration').textContent=fmt(audio.duration)};
+$('#seek').oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*Number($('#seek').value)/100};
+render(favourites(),'favourites');loadPopular();
+</script></body></html>
